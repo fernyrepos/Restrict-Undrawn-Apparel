@@ -29,7 +29,6 @@ namespace RestrictUndrawnApparel
             var bodyData = GetBodyData(apparel);
             if (!bodyData.allowedBodyTypes.Contains(pawn.story.bodyType))
             {
-                Log.Message(bodyData.allowedBodyTypes.Select(bt => bt.label).ToList().ToStringSafeEnumerable());
                 cantReason = bodyData.cantReason;
                 __result = false;
             }
@@ -92,6 +91,8 @@ namespace RestrictUndrawnApparel
 
         private static readonly Dictionary<string, bool> textureHasVisibleContentCache = new Dictionary<string, bool>();
         private static readonly Dictionary<string, Texture2D> readableTextureCache = new Dictionary<string, Texture2D>();
+        private const float TransparencyThreshold = 0.01f;
+        private const float BlacklistTransparencyThreshold = 0.99f;
 
         public static bool TextureHasVisibleContent(string texturePath)
         {
@@ -131,20 +132,24 @@ namespace RestrictUndrawnApparel
                     readableTextureCache[texturePath] = readableTexture;
                 }
             }
+            int totalPixels = readableTexture.width * readableTexture.height;
+            int visiblePixels = 0;
             for (int i = 0; i < readableTexture.width; i++)
             {
                 for (int j = 0; j < readableTexture.height; j++)
                 {
                     Color pixel = readableTexture.GetPixel(i, j);
-                    if (pixel.a > 0f)
+                    if (pixel.a > TransparencyThreshold)
                     {
-                        textureHasVisibleContentCache[texturePath] = true;
-                        return true;
+                        visiblePixels++;
                     }
                 }
             }
-            textureHasVisibleContentCache[texturePath] = false;
-            return false;
+            float transparencyRatio = 1f - (float)visiblePixels / totalPixels;
+            //Log.Message($"Texture '{texturePath}' transparency: {transparencyRatio * 100f:F2}%");
+            bool hasVisibleContent = transparencyRatio < BlacklistTransparencyThreshold;
+            textureHasVisibleContentCache[texturePath] = hasVisibleContent;
+            return hasVisibleContent;
         }
     }
 }
