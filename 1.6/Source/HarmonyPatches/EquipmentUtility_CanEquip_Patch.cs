@@ -27,7 +27,7 @@ namespace RestrictUndrawnApparel
                 return;
             }
             var bodyData = GetBodyData(apparel);
-            if (!bodyData.allowedBodyTypes.Contains(pawn.story.bodyType))
+            if (bodyData.allowedBodyTypes.Any() && !bodyData.allowedBodyTypes.Contains(pawn.story.bodyType))
             {
                 cantReason = bodyData.cantReason;
                 __result = false;
