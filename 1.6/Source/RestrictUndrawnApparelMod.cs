@@ -7,7 +7,7 @@ namespace RestrictUndrawnApparel
     {
         public RestrictUndrawnApparelMod(ModContentPack pack) : base(pack)
         {
-            new Harmony("RestrictUndrawnApparelMod").PatchAll();
+            new Harmony("RestrictUndrawnApparelMod").PatchAll(System.Reflection.Assembly.GetExecutingAssembly());
         }
     }
 }
